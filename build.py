@@ -384,7 +384,111 @@ page("sba-504-loans-by-industry.html","SBA 504 loans by industry: sizes, project
 <li>Gas stations: the newer 2022 NAICS code 457110 is merged into 447110.</li>{XM}</ul>
 <p>Related: <a href="sba-loan-chargeoff-leaderboard-top-50-industries.html">7(a) charge-off leaderboard</a> · <a href="sba-loan-size-and-terms-by-industry.html">loan sizes &amp; terms</a></p>
 {aff("sba-504-lender-or-cdc")}""",SRC_X,V6)
-XS=[("sba-loan-chargeoff-leaderboard-top-50-industries.html","SBA loan charge-off leaderboard: top 50 industries"),("franchise-vs-independent-sba-loan-outcomes.html","Franchise vs. independent: SBA loan outcomes"),("sba-504-loans-by-industry.html","SBA 504 loans by industry")]
+# ---- Acquisition-loan pages (content-plan items 16-18). Data: data/acquisitions.json (made by data/analyze_acquisitions.py) ----
+AQ=json.load(open("data/acquisitions.json")); V7="December 2, 2026"; AO=AQ["own"]; A7=AQ["all7a"]
+SRC_AQ=[("SBA 7(a) FOIA loan-level data, FY2020 to present (file as of June 30, 2026)",FOIA),
+        ("SBA 7(a)/504 FOIA data dictionary (BusinessAge, BankName, ProjectState and other field definitions)","https://data.sba.gov/sites/default/files/uploaded_resources/7a_504_foia_data_dictionary.xlsx"),
+        ("SBA 7(a) loan program terms (maximum loan amount $5 million)","https://www.sba.gov/funding-programs/loans/7a-loans"),
+        ("Our analysis script and output: analyze_acquisitions.py, acquisitions.json (GitHub)","https://github.com/mattski360/small-business-buyer-guide/tree/main/data")]
+STN={"AL":"Alabama","AK":"Alaska","AZ":"Arizona","AR":"Arkansas","CA":"California","CO":"Colorado","CT":"Connecticut","DE":"Delaware","DC":"District of Columbia","FL":"Florida","GA":"Georgia","HI":"Hawaii","ID":"Idaho","IL":"Illinois","IN":"Indiana","IA":"Iowa","KS":"Kansas","KY":"Kentucky","LA":"Louisiana","ME":"Maine","MD":"Maryland","MA":"Massachusetts","MI":"Michigan","MN":"Minnesota","MS":"Mississippi","MO":"Missouri","MT":"Montana","NE":"Nebraska","NV":"Nevada","NH":"New Hampshire","NJ":"New Jersey","NM":"New Mexico","NY":"New York","NC":"North Carolina","ND":"North Dakota","OH":"Ohio","OK":"Oklahoma","OR":"Oregon","PA":"Pennsylvania","RI":"Rhode Island","SC":"South Carolina","SD":"South Dakota","TN":"Tennessee","TX":"Texas","UT":"Utah","VT":"Vermont","VA":"Virginia","WA":"Washington","WV":"West Virginia","WI":"Wisconsin","WY":"Wyoming","PR":"Puerto Rico","VI":"U.S. Virgin Islands","GU":"Guam"}
+AQM=f"""<li>Source: SBA 7(a) FOIA file covering loans approved FY2020 to present (Oct 1, 2019 to June 30, 2026). FY2026 is a partial year (through June 30).</li>
+<li>"Acquisition loan" means a loan whose BusinessAge field is <strong>"Change of Ownership"</strong> (the borrower is buying an existing business). Loans used for a purchase but labeled otherwise aren't counted, so true acquisition lending is likely somewhat higher.</li>
+<li>Cancelled, undisbursed ("COMMIT") and not-funded loans are excluded. Loan amount is the gross approved amount (GrossApproval), not the price of the business.</li>
+<li>{c(AO['n'])} acquisition loans out of {c(A7['n'])} 7(a) loans counted ({p(AO['share_of_7a'])}).</li>"""
+ST=AQ["by_state"]; US=[d for d in ST if d["state"] not in("PR","VI","GU")]
+ut=next(d for d in ST if d["state"]=="UT"); urank=[d["state"] for d in ST].index("UT")+1
+hi_share=sorted([d for d in US if d["n"]>=100],key=lambda d:-d["share_of_7a"]); hi_med=sorted([d for d in US if d["n"]>=100],key=lambda d:-d["median"])
+HL=' style="background:#fff8e1"'
+st_rows="".join(f"<tr{HL if d['state']=='UT' else ''}><td class=n>{i}</td><td>{STN.get(d['state'],d['state'])}</td><td class=n>{c(d['n'])}</td><td class=n>{m(d['median'])}</td><td class=n>{m(d['mean'])}</td><td class=n>{m(d['total']/1e6)}M</td><td class=n>{p(d['share_of_7a'])}</td></tr>" for i,d in enumerate(ST,1))
+fy_rows="".join(f"<tr><td>FY{fy}{' (Oct-Jun, partial)' if fy=='2026' else ''}</td><td class=n>{c(v['n'])}</td><td class=n>{m(v['median'])}</td><td class=n>{p(v['share_of_7a'])}</td></tr>" for fy,v in AQ["by_fy"].items())
+page("sba-business-acquisition-loans-by-state.html","SBA business acquisition loans by state: counts and median loan size",
+ "How many SBA 7(a) change-of-ownership (business purchase) loans each state got since FY2020, the median and average loan size, and acquisition share of 7(a) lending.",
+ f"""<h1>SBA business acquisition loans by state</h1>
+<p class=meta>SBA 7(a) loans flagged "Change of Ownership" · approved FY2020 to June 30, 2026 · {c(AO['n'])} loans, {m(AO['total']/1e9)} billion</p>
+<p>Where are people buying small businesses with SBA money, and how big are those loans? We counted every SBA 7(a) loan since FY2020 where the borrower was buying an existing business, grouped by the state where the business (project) is located.</p>
+<p>Nationally the median acquisition loan was <strong>{m(AO['median'])}</strong> (average {m(AO['mean'])}), and acquisitions were <strong>{p(AO['share_of_7a'])}</strong> of all 7(a) loans.</p>
+<h2>Utah</h2><ul><li>{c(ut['n'])} acquisition loans since FY2020, #{urank} of {len(ST)} states and territories. Median loan {m(ut['median'])}, average {m(ut['mean'])}, {m(ut['total']/1e6)} million total.</li>
+<li>Acquisitions were {p(ut['share_of_7a'])} of Utah's 7(a) loans, vs {p(AO['share_of_7a'])} nationally. Utah lenders are listed on our <a href="top-sba-lenders-business-acquisition-loans.html">top acquisition lenders</a> page.</li></ul>
+<h2>All states, ranked by number of acquisition loans</h2>
+<div class=t><table><tr><th>#</th><th>State</th><th>Acquisition loans</th><th>Median loan</th><th>Average loan</th><th>Total approved</th><th>Share of state's 7(a) loans</th></tr>{st_rows}</table></div>
+<p class=meta>Utah is highlighted. Small states have few loans, so their medians can swing a lot.</p>
+<h2>Nationally, by fiscal year</h2>
+<div class=t><table><tr><th>Fiscal year</th><th>Acquisition loans</th><th>Median loan</th><th>Share of 7(a) loans</th></tr>{fy_rows}</table></div>
+<h2>What it shows</h2><ul>
+<li>The big states lead on count: {', '.join(STN[d['state']] for d in ST[:3])} together made up {p(sum(d['n'] for d in ST[:3])/AO['n'])} of acquisition loans.</li>
+<li>Highest acquisition share among states with 100+ loans: {', '.join(f"{STN[d['state']]} ({p(d['share_of_7a'])})" for d in hi_share[:3])}. Lowest: {', '.join(f"{STN[d['state']]} ({p(d['share_of_7a'])})" for d in hi_share[-3:])}.</li>
+<li>Largest median acquisition loan among states with 100+ loans: {', '.join(f"{STN[d['state']]} ({m(d['median'])})" for d in hi_med[:3])}. Smallest: {', '.join(f"{STN[d['state']]} ({m(d['median'])})" for d in hi_med[-3:])}.</li>
+<li>Our inference: state medians largely reflect the industry mix (a state with lots of hotel and gas-station purchases will have bigger loans) rather than local price levels alone. See <a href="sba-acquisition-loan-size-percentiles.html">acquisition loan sizes by industry</a>.</li></ul>
+<h2>How we calculated this</h2><ul>{AQM}<li>State = ProjectState (where the business is), falling back to the borrower's state if blank. Share of 7(a) loans = acquisition loans ÷ all counted 7(a) loans in that state.</li></ul>
+<p>Related: <a href="sba-acquisition-loans.html">acquisition loans by industry</a> · <a href="top-sba-lenders-business-acquisition-loans.html">top acquisition lenders</a> · <a href="sba-acquisition-loan-size-percentiles.html">loan size percentiles</a></p>
+{aff("sba-acquisition-lender")}""",SRC_AQ,V7)
+
+LQ=AQ["lenders"]; LT=LQ["top"][:25]
+def bk(n): return "Zions Bank (a division of Zions Bancorporation, N.A.)" if n.startswith("Zions Bank, A Division of") else n
+ln_rows="".join(f"<tr><td class=n>{i}</td><td>{bk(d['bank'])}</td><td>{d['bank_state']}</td><td class=n>{c(d['n'])}</td><td class=n>{p(d['n']/AO['n'])}</td><td class=n>{m(d['median'])}</td><td class=n>{m(d['total']/1e6)}M</td><td class=n>{d['states']}</td><td class=n>{d['express_share']:.0%}</td></tr>" for i,d in enumerate(LT,1))
+ul_rows="".join(f"<tr><td class=n>{i}</td><td>{bk(d['bank'])}</td><td class=n>{c(d['n'])}</td><td class=n>{m(d['median'])}</td></tr>" for i,d in enumerate(LQ["utah"],1))
+lo=LT[0]
+page("top-sba-lenders-business-acquisition-loans.html","Top SBA lenders for business acquisition loans (FY2020-2026)",
+ "The 25 lenders that made the most SBA 7(a) change-of-ownership (business purchase) loans nationally since FY2020, plus the top 10 in Utah, from SBA FOIA data.",
+ f"""<h1>Top SBA lenders for buying a business</h1>
+<p class=meta>SBA 7(a) loans flagged "Change of Ownership" · approved FY2020 to June 30, 2026 · {c(AO['n'])} loans from {c(LQ['n_lenders'])} lenders</p>
+<p>If you're financing a business purchase with an SBA 7(a) loan, which lenders actually do these deals? We counted every acquisition loan since FY2020 by the lender named in SBA's data.</p>
+<p>Acquisition lending is concentrated but not monopolized: the top 10 lenders made <strong>{p(LQ['top10_share'])}</strong> of acquisition loans ({p(LQ['top10_dollar_share'])} of dollars) and the top 25 made {p(LQ['top25_share'])}. {lo['bank']} alone made {c(lo['n'])} ({p(lo['n']/AO['n'])}).</p>
+<h2>Top 25 lenders nationally, by number of acquisition loans</h2>
+<div class=t><table><tr><th>#</th><th>Lender</th><th>Lender HQ state</th><th>Acquisition loans</th><th>Share of all</th><th>Median loan</th><th>Total approved</th><th>States lent in</th><th>SBA Express share</th></tr>{ln_rows}</table></div>
+<p class=meta>"Lender HQ state" is the lender address in SBA's file. "States lent in" counts distinct project states. "SBA Express share" is the share of the lender's acquisition loans made under the faster, smaller SBA Express process.</p>
+<h2>Top 10 lenders for acquisition loans in Utah</h2>
+<div class=t><table><tr><th>#</th><th>Lender</th><th>Utah acquisition loans</th><th>Median loan</th></tr>{ul_rows}</table></div>
+<p class=meta>{c(ut['n'])} Utah acquisition loans from {LQ['utah_n_lenders']} lenders since FY2020.</p>
+<h2>What it shows</h2><ul>
+<li>National SBA specialists that lend across many states (for example {lo['bank']}, {LT[2]['bank']} and {LT[3]['bank']}) sit alongside regional banks that mostly lend near home.</li>
+<li>Median loan size varies a lot by lender, from {m(min(d['median'] for d in LT))} to {m(max(d['median'] for d in LT))} among the top 25. Our inference: that reflects each lender's niche (for example, hotel or gas-station buyouts vs. smaller service businesses), so a lender's typical deal size is worth asking about up front.</li>
+<li>In Utah, local and regional banks (Zions, Central Bank, State Bank of Southern Utah) show up next to national SBA lenders, and the national lenders' Utah median loans tend to be larger.</li>
+<li>This page shows volume only. It doesn't rank lenders on rates, fees, speed or service, and a lender's loan count isn't a recommendation.</li></ul>
+<h2>How we calculated this</h2><ul>{AQM}<li>Lenders are grouped by BankName exactly as written in SBA's file. Banks that merged or renamed during the period may appear under more than one name, and the counts reflect the lender of record at approval.</li></ul>
+<p>Related: <a href="sba-business-acquisition-loans-by-state.html">acquisition loans by state</a> · <a href="sba-acquisition-loan-size-percentiles.html">loan size percentiles</a> · <a href="sba-acquisition-loans.html">acquisition loans by industry</a></p>
+{aff("sba-acquisition-lender")}""",SRC_AQ,V7)
+
+QL=[("0.05","5th"),("0.1","10th"),("0.25","25th"),("0.5","Median"),("0.75","75th"),("0.9","90th"),("0.95","95th"),("0.99","99th")]
+qcells=lambda d:"".join(f"<td class=n>{m(d[q])}</td>" for q,_ in QL)
+qhead="".join(f"<th>{l}</th>" for _,l in QL)
+P=AQ["pct"]
+fyq="".join(f"<tr><td>FY{fy}{' (partial)' if fy=='2026' else ''}</td>{qcells(v)}</tr>" for fy,v in AQ["pct_by_fy"].items())
+ALI={"445310":"merged with 2022 code 445320","447110":"merged with 2022 code 457110"}
+def nqn(d):
+  t=d["desc"]; t=f'<a href="{DDL[d["naics"]]}">{t}</a>' if d["naics"] in DDL else t
+  return t+(f' <span class=meta>({ALI[d["naics"]]})</span>' if d["naics"] in ALI else "")
+nq="".join(f"<tr><td>{nqn(d)}</td><td class=n>{c(d['n'])}</td><td class=n>{m(d['0.25'])}</td><td class=n>{m(d['0.5'])}</td><td class=n>{m(d['0.75'])}</td><td class=n>{m(d['0.9'])}</td></tr>" for d in AQ["pct_by_naics"])
+def blab(b): return f"Under {m(b['hi'])}" if b['lo']==0 else ("Exactly $5,000,000 (program max)" if b['lo']==5000000 else f"{m(b['lo'])} to {m(b['hi']-1)}")
+bq="".join(f"<tr><td>{blab(b)}</td><td class=n>{c(b['n'])}</td><td class=n>{p(b['n']/AO['n'])}</td></tr>" for b in AQ["buckets"] if b['n'])
+FR=AQ["pct_franchise"]; EX=AQ["pct_express"]
+page("sba-acquisition-loan-size-percentiles.html","How big are SBA loans to buy a business? Loan size percentiles (FY2020-2026)",
+ "Percentiles of SBA 7(a) change-of-ownership (business purchase) loan sizes since FY2020: 10th to 99th percentile, by year, by size band and by industry, from SBA FOIA data.",
+ f"""<h1>How big are SBA loans to buy a business?</h1>
+<p class=meta>SBA 7(a) loans flagged "Change of Ownership" · approved FY2020 to June 30, 2026 · {c(AO['n'])} loans</p>
+<p>The median tells you the middle deal, but buyers usually want to know the range: what does a small acquisition loan look like, and how big is a big one? Here is the full distribution of SBA 7(a) loan sizes for business purchases since FY2020.</p>
+<p>Half of acquisition loans were between <strong>{m(P['0.25'])}</strong> and <strong>{m(P['0.75'])}</strong>. The median was {m(P['0.5'])}, one in ten was under {m(P['0.1'])}, and one in ten was over {m(P['0.9'])}.</p>
+<h2>Percentiles, all acquisition loans</h2>
+<div class=t><table><tr><th>Group</th>{qhead}</tr><tr><td>All ({c(AO['n'])})</td>{qcells(P)}</tr>
+<tr><td>Franchise ({c(FR['fr_n'])})</td>{qcells(FR['fr'])}</tr><tr><td>Independent ({c(AO['n']-FR['fr_n'])})</td>{qcells(FR['non'])}</tr>
+<tr><td>SBA Express only ({c(EX['n_express'])})</td>{qcells(EX['express'])}</tr></table></div>
+<p class=meta>Read the "25th" column as "25% of loans were this size or smaller." SBA Express loans are capped at $500,000, which is why that row tops out low.</p>
+<h2>By fiscal year</h2>
+<div class=t><table><tr><th>Fiscal year</th>{qhead}</tr>{fyq}</table></div>
+<h2>By loan size band</h2>
+<div class=t><table><tr><th>Loan size</th><th>Loans</th><th>Share</th></tr>{bq}</table></div>
+<p class=meta>The 7(a) maximum is $5 million, so {c(AQ['at_5m'])} loans ({p(AQ['at_5m']/AO['n'])}) sit exactly at the cap.</p>
+<h2>By industry (20 industries with the most acquisition loans)</h2>
+<div class=t><table><tr><th>Industry</th><th>Loans</th><th>25th pct</th><th>Median</th><th>75th pct</th><th>90th pct</th></tr>{nq}</table></div>
+<h2>What it shows</h2><ul>
+<li>Acquisition loans are big compared with 7(a) lending overall: the median acquisition loan ({m(P['0.5'])}) is {AO['median']/A7['median']:.1f}x the median for all 7(a) loans ({m(A7['median'])}).</li>
+<li>Sizes have crept up. The FY2026 (partial year) median is {m(AQ['pct_by_fy']['2026']['0.5'])}, vs {m(AQ['pct_by_fy']['2020']['0.5'])} in FY2020. These are nominal dollars, not adjusted for inflation.</li>
+<li>Franchise purchases skew larger (median {m(FR['fr']['0.5'])} vs {m(FR['non']['0.5'])} for independents).</li>
+<li>Our inference: the loan isn't the purchase price. Buyers also put in their own equity, and some deals add seller financing, so the price of a typical financed business is likely higher than these loan amounts. The loan amount can also include working capital or real estate.</li></ul>
+<h2>How we calculated this</h2><ul>{AQM}<li>Percentiles use linear interpolation between loans. NAICS 2022 codes for liquor stores (445320) and gas stations (457110) are merged into their older equivalents.</li></ul>
+<p>Related: <a href="sba-acquisition-loans.html">acquisition loans by industry</a> · <a href="sba-business-acquisition-loans-by-state.html">by state</a> · <a href="top-sba-lenders-business-acquisition-loans.html">top lenders</a> · <a href="what-small-businesses-sell-for.html">what small businesses sell for</a></p>
+{aff("sba-acquisition-lender")}""",SRC_AQ,V7)
+XS=[("sba-loan-chargeoff-leaderboard-top-50-industries.html","SBA loan charge-off leaderboard: top 50 industries"),("franchise-vs-independent-sba-loan-outcomes.html","Franchise vs. independent: SBA loan outcomes"),("sba-504-loans-by-industry.html","SBA 504 loans by industry"),("sba-business-acquisition-loans-by-state.html","SBA business acquisition loans by state"),("top-sba-lenders-business-acquisition-loans.html","Top SBA lenders for business acquisition loans"),("sba-acquisition-loan-size-percentiles.html","SBA acquisition loan size percentiles")]
 
 page("index.html","Data-driven guides for buying a small business","Independent, data-first guides for small-business buyers: industry outcomes, sale multiples, and how deals get financed.",
  f"""<h1>Buying a small business? Start with the data.</h1>
