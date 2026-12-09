@@ -128,8 +128,14 @@ DDS=[("811111","auto-repair-shop-sba-loan-data.html","Auto repair shops","auto r
      ("713940","fitness-center-gym-sba-loan-data.html","Fitness centers and gyms","fitness center or gym"),
      ("531130","self-storage-facility-sba-loan-data.html","Self-storage facilities","self-storage facility"),
      ("721110","hotel-motel-sba-loan-data.html","Hotels and motels","hotel or motel"),
-     ("447110","gas-station-convenience-store-sba-loan-data.html","Gas stations with convenience stores","gas station with a convenience store")]
-V3="November 4, 2026"; V4="November 11, 2026"; V5="November 18, 2026"; VDATE={"561710":V3,"561720":V3,"238210":V3,"238160":V4,"624410":V4,"713940":V4,"531130":V5,"721110":V5,"447110":V5}
+     ("447110","gas-station-convenience-store-sba-loan-data.html","Gas stations with convenience stores","gas station with a convenience store"),
+     ("238220","hvac-plumbing-contractor-sba-loan-data.html","Plumbing and HVAC contractors","plumbing or HVAC contractor"),
+     ("561730","landscaping-business-sba-loan-data.html","Landscaping companies","landscaping company")]
+V3="November 4, 2026"; V4="November 11, 2026"; V5="November 18, 2026"; VDATE={"561710":V3,"561720":V3,"238210":V3,"238160":V4,"624410":V4,"713940":V4,"531130":V5,"721110":V5,"447110":V5,"238220":"December 9, 2026","561730":"December 9, 2026"}
+# Census BDS survival data (content-plan item 20). Data: data/bds-survival.json (made by data/analyze_bds.py)
+BD=json.load(open("data/bds-survival.json")); V8="December 9, 2026"; B4={x["code"]:x for x in BD["naics4"]}
+BDSU="https://www.census.gov/data/datasets/time-series/econ/bds/bds-datasets.html"
+SRC_BDS_DD=[("U.S. Census Bureau, Business Dynamics Statistics 2023 release (firm age by 4-digit industry)",BDSU)]
 dm=lambda x:m(x) if x is not None else "—"; dp=lambda x:p(x) if x is not None else "—"
 def dd_body(code,name,one,intro,notes):
   d=D[code]; a,b=d["7a_fy10_19"],d["7a_fy20p"]; e,f=d["504_fy10_19"],d["504_fy20p"]; us,ut=d["cbp_us"],d["cbp_ut"]
@@ -137,7 +143,7 @@ def dd_body(code,name,one,intro,notes):
   return f"""<h1>Buying {('an ' if one[0] in 'aeiou' else 'a ')+one}? What SBA loan data and Census counts show</h1>
 <p class=meta>NAICS {code} · SBA data as of June 30, 2026 · Census County Business Patterns 2023</p>
 <p>{intro}</p>
-<h2>SBA 7(a) loans to {name.lower()}</h2>
+<h2>SBA 7(a) loans to {name[0].lower()+name[1:]}</h2>
 <div class=t><table><tr><th>Measure</th><th>FY2010-2019</th><th>FY2020 to June 2026</th><th>All 7(a), FY2010-2019</th></tr>
 <tr><td>Loans (excl. cancelled/undisbursed)</td><td class=n>{c(a['n'])}</td><td class=n>{c(b['n'])}</td><td class=n>{c(A10['n'])}</td></tr>
 <tr><td>Median loan</td><td class=n>{m(a['median'])}</td><td class=n>{m(b['median'])}</td><td class=n>{m(A10['median'])}</td></tr>
@@ -263,6 +269,22 @@ def dd(code):
 <li>The median FY2020+ initial rate was {b['rate']:.2f}%, and only {b['fixed_share']:.0%} of loans were fixed-rate.</li>
 <li>Payroll per employee was about {m(us['pay_per_emp'])} in the U.S. and {m(ut['pay_per_emp'])} in Utah (2023), the second lowest of our deep dives after fitness centers. Utah stations were bigger on average ({ut['emp_per_est']:.1f} employees vs {us['emp_per_est']:.1f} nationally) and fewer were under 10 employees ({ut['share_under10']:.0%} vs {us['share_under10']:.0%}). Census payroll mixes full- and part-time staff.</li>
 <li>Inference (ours): the fuel-supply contract's term, pricing and any brand-imaging obligations, plus the environmental condition of the underground tanks, can matter as much as store sales; ask for them early.</li>""")
+  if code=="238220": return (
+   f"Plumbing, heating and air-conditioning contractors are one NAICS code (238220), so SBA and Census data can't split HVAC from plumbing. With about {c(us['est'])} U.S. companies with employees (Census, 2023), it's one of the biggest skilled trades. Here's what {c(a['n']+b['n'])} SBA 7(a) loans since FY2010, plus 504 and Census data, show about financing and buying one.",
+   f"""<li>Losses were a bit below average by count: {p(a['co_rate'])} of FY2010-2019 7(a) loans were charged off vs {p(A10['co_rate'])} for all 7(a) loans, close to electrical contractors ({p(D['238210']['7a_fy10_19']['co_rate'])}) and well below roofing ({p(D['238160']['7a_fy10_19']['co_rate'])}). By dollars the loss rate ({p(a['co_dollar'])}) was above the all-loan figure ({p(A10['co_dollar'])}).</li>
+<li>Buyouts are now a big part of this industry's SBA lending: {b['own_share']:.1%} of FY2020+ 7(a) loans were change-of-ownership loans (all industries: {A20own:.1%}), up from {a['own_share']:.1%} labeled that way in FY2010-2019. The median acquisition loan was {m(b['own_median'])} over a median {b['own_term']:.0f} months, and {p(b['own_co_rate'])} of those {c(b['own_n'])} loans had been charged off as of June 2026 (most are still young).</li>
+<li>Loans got bigger: the median 7(a) loan rose from {m(a['median'])} (FY2010-2019) to {m(b['median'])} (FY2020+). The median FY2020+ initial rate was {b['rate']:.2f}%, and only {b['fixed_share']:.0%} of loans were fixed-rate.</li>
+<li>Payroll per employee was about {m(us['pay_per_emp'])} in the U.S. and {m(ut['pay_per_emp'])} in Utah (2023), among the highest of our deep dives (only electrical contractors were higher). Franchises are rare ({b['franchise_share']:.1%} of FY2020+ loans).</li>
+<li>Survival: {B4['2382']['s5_2023']:.0%} of building equipment contractor firms (NAICS 2382, which groups electrical, plumbing and HVAC contractors) founded in 2018 were still operating in 2023, vs {BD['us']['s5_2023']:.0%} for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>).</li>
+<li>Inference (ours): technicians and any recurring maintenance agreements are much of what a buyer pays for, so ask how many techs would stay after the sale, and check whether the contractor license depends on the selling owner.</li>""")
+  if code=="561730": return (
+   f"Landscaping is one of the cheapest service businesses to get into and one of the most common, with about {c(us['est'])} U.S. companies with employees (Census, 2023). Here's what {c(a['n']+b['n'])} SBA 7(a) loans since FY2010, plus 504 and Census data, show about financing and buying one.",
+   f"""<li>Losses were a bit below average by count: {p(a['co_rate'])} of FY2010-2019 7(a) loans were charged off vs {p(A10['co_rate'])} for all 7(a) loans. By dollars the loss rate ({p(a['co_dollar'])}) was above the all-loan figure ({p(A10['co_dollar'])}), and both rates were in line with HVAC/plumbing ({p(D['238220']['7a_fy10_19']['co_rate'])} and {p(D['238220']['7a_fy10_19']['co_dollar'])}).</li>
+<li>These are the smallest loans of our deep dives: the FY2010-2019 median 7(a) loan was {m(a['median'])}, and {m(b['median'])} since FY2020.</li>
+<li>Change-of-ownership loans were {b['own_share']:.1%} of FY2020+ landscaping 7(a) loans (all industries: {A20own:.1%}), with a median acquisition loan of {m(b['own_median'])}. {p(b['own_co_rate'])} of those {c(b['own_n'])} loans had been charged off as of June 2026, but most are still young. Franchise locations got {b['franchise_share']:.1%} of FY2020+ loans.</li>
+<li>Most companies are small: {us['share_under10']:.0%} of U.S. establishments with employees had fewer than 10 (average {us['emp_per_est']:.1f} employees; {ut['emp_per_est']:.1f} in Utah). Utah payroll per employee ({m(ut['pay_per_emp'])}) was slightly above the U.S. figure ({m(us['pay_per_emp'])}) in 2023.</li>
+<li>Survival: {B4['5617']['s5_2023']:.0%} of firms in services to buildings (NAICS 5617, which includes landscaping, janitorial and pest control) founded in 2018 were still operating in 2023, and {B4['5617']['s1_2023']:.0%} of 2022 startups made it one year, the lowest one-year rate of the 20 industries on our <a href="business-survival-rates-by-industry.html">survival rates page</a> (Census BDS, our calculation).</li>
+<li>Inference (ours): this work is seasonal, and Census counts employees in mid-March, so peak-season crews are probably undercounted. Ask for revenue by month, the share from recurring maintenance contracts vs one-off installs, and the age of the trucks and equipment that come with the deal.</li>""")
   return (
    f"Veterinary clinics are bigger than most small businesses (about {us['emp_per_est']:.0f} employees per location on average) and borrow more. Here's what SBA 7(a) and 504 data and Census counts show for veterinary services.",
    f"""<li>Vet loans had one of the lowest loss records of our industry deep dives (only self-storage was lower): {p(a['co_rate'])} charged off by count in FY2010-2019 vs {p(A10['co_rate'])} for all 7(a) loans.</li>
@@ -274,7 +296,7 @@ for code,fn,name,one in DDS:
   intro,notes=dd(code)
   page(fn,f"Buying {('an ' if one[0] in 'aeiou' else 'a ')+one}: SBA loan data and industry numbers",
    f"{name} (NAICS {code}): SBA 7(a) and 504 loan counts, sizes, acquisition loans, and charge-off rates, plus Census establishment counts for the U.S. and Utah.",
-   dd_body(code,name,one,intro,notes),SRC_DD,VDATE.get(code,V2))
+   dd_body(code,name,one,intro,notes),SRC_DD+(SRC_BDS_DD if code in ("238220","561730") else []),VDATE.get(code,V2))
 
 # ---- Cross-industry data pages (content-plan items 13-15). Data: data/cross-industry.json (made by data/analyze_cross_industry.py) ----
 X=json.load(open("data/cross-industry.json")); V6="November 25, 2026"
@@ -488,7 +510,56 @@ page("sba-acquisition-loan-size-percentiles.html","How big are SBA loans to buy 
 <h2>How we calculated this</h2><ul>{AQM}<li>Percentiles use linear interpolation between loans. NAICS 2022 codes for liquor stores (445320) and gas stations (457110) are merged into their older equivalents.</li></ul>
 <p>Related: <a href="sba-acquisition-loans.html">acquisition loans by industry</a> · <a href="sba-business-acquisition-loans-by-state.html">by state</a> · <a href="top-sba-lenders-business-acquisition-loans.html">top lenders</a> · <a href="what-small-businesses-sell-for.html">what small businesses sell for</a></p>
 {aff("sba-acquisition-lender")}""",SRC_AQ,V7)
-XS=[("sba-loan-chargeoff-leaderboard-top-50-industries.html","SBA loan charge-off leaderboard: top 50 industries"),("franchise-vs-independent-sba-loan-outcomes.html","Franchise vs. independent: SBA loan outcomes"),("sba-504-loans-by-industry.html","SBA 504 loans by industry"),("sba-business-acquisition-loans-by-state.html","SBA business acquisition loans by state"),("top-sba-lenders-business-acquisition-loans.html","Top SBA lenders for business acquisition loans"),("sba-acquisition-loan-size-percentiles.html","SBA acquisition loan size percentiles")]
+# ---- Census BDS survival page (content-plan item 20). Data: data/bds-survival.json (made by data/analyze_bds.py) ----
+SRC_BDS=[("U.S. Census Bureau, Business Dynamics Statistics (BDS) 2023 datasets",BDSU),
+         ("BDS 2023 CSV tables used: bds2023_fa, bds2023_sec, bds2023_sec_fa, bds2023_st_fa, bds2023_vcn4_fa","https://www2.census.gov/programs-surveys/bds/tables/time-series/2023/"),
+         ("BDS codebook and glossary (firm age, firm death and exit-rate definitions)","https://www.census.gov/content/dam/Census/programs-surveys/business-dynamics-statistics/codebook-glossary.pdf"),
+         ("BDS methodology","https://www.census.gov/programs-surveys/bds/documentation/methodology.html"),
+         ("Our analysis script and output: analyze_bds.py, bds-survival.json (GitHub)","https://github.com/mattski360/small-business-buyer-guide/tree/main/data")]
+BU=BD["us"]; BS=sorted(BD["sectors"],key=lambda r:-r["s5_2023"]); BN=sorted(BD["naics4"],key=lambda r:-r["s5_2023"])
+DDL4={"2381":["238160"],"2382":["238210","238220"],"4471":["447110"],"5311":["531130"],"5419":["541940"],"5617":["561710","561720","561730"],"6212":["621210"],"6244":["624410"],"7139":["713940"],"7211":["721110"],"8111":["811111"]}
+DDN={cd:(fn,nm) for cd,fn,nm,_ in DDS}
+dl4=lambda k:", ".join(f'<a href="{DDN[x][0]}">{DDN[x][1]}</a>' for x in DDL4.get(k,[])) or "—"
+AGEL={"b) 1":"1 year","c) 2":"2 years","d) 3":"3 years","e) 4":"4 years","f) 5":"5 years","g) 6 to 10":"6-10 years","h) 11 to 15":"11-15 years","i) 16 to 20":"16-20 years","j) 21 to 25":"21-25 years","k) 26+":"26+ years","l) Left Censored":"Founded before 1977 (exact age unknown)"}
+sec_rows="".join(f"<tr><td>{r['name']}</td><td>{r['code']}</td><td class=n>{c(int(r['firms_2023']))}</td><td class=n>{r['s5_2023']:.1%}</td><td class=n>{r['s5_2018']:.1%}</td><td class=n>{r['s1_2023']:.1%}</td><td class=n>{r['firm_death_rate_2023']:.1%}</td><td class=n>{r['firm_death_rate_avg_2014_2023']:.1%}</td></tr>" for r in BS)
+n4_rows="".join(f"<tr><td>{r['name']}</td><td>{r['code']}</td><td class=n>{c(int(r['births_2018']))}</td><td class=n>{r['s5_2023']:.1%}</td><td class=n>{r['s5_2018']:.1%}</td><td class=n>{r['s1_2023']:.1%}</td><td>{dl4(r['code'])}</td></tr>" for r in BN)
+age_rows="".join(f"<tr><td>{AGEL[k]}</td><td class=n>{v:.1f}%</td></tr>" for k,v in BU["exit_by_age_2023"].items())
+curve_rows="".join(f"<tr><td>{2018+n} (age {n})</td><td class=n>{v:.1%}</td></tr>" for n,v in enumerate(BU["curve_2018"]) if n)
+hiS,loS=BS[0],BS[-1]; hiN,loN=BN[0],BN[-1]; above=sum(r["firm_death_rate_2023"]>r["firm_death_rate_avg_2014_2023"] for r in BS)
+page("business-survival-rates-by-industry.html","Small business survival rates by industry: how many make it 5 years (Census BDS)",
+ "How many U.S. employer businesses survive one and five years, by industry, plus exit rates by business age and Utah vs U.S., from the Census Bureau's Business Dynamics Statistics (2023 release).",
+ f"""<h1>How many businesses survive five years? Survival and exit rates by industry</h1>
+<p class=meta>Census Business Dynamics Statistics, 2023 release (data through March 2023) · {c(int(BU['firms_2023']))} U.S. employer firms in 2023</p>
+<p>When you buy a business, you're betting it keeps going. The Census Bureau's Business Dynamics Statistics (BDS) track every U.S. business with paid employees from year to year, so they show how often young and established firms close, and how that differs by industry.</p>
+<h2>The headline: about half of new employer businesses last five years</h2>
+<p>{c(int(BU['births_2018']))} U.S. employer firms were age 0 (first year with employees) in March 2018. In March 2023, {c(int(BU['age5_2023']))} firms were age 5, which works out to <strong>{BU['s5_2023']:.1%}</strong> (our calculation). The 2013 group, measured in 2018, came in at {BU['s5_2018']:.1%}.</p>
+<div class=t><table><tr><th>Year (firm age)</th><th>Firms still operating, as a share of the 2018 starts</th></tr>{curve_rows}</table></div>
+<h2>Five-year survival by sector</h2>
+<div class=t><table><tr><th>Sector</th><th>NAICS</th><th>Firms, 2023</th><th>5-year survival (2018 starts, measured 2023)</th><th>5-year survival (2013 starts, measured 2018)</th><th>1-year survival (2022 starts)</th><th>Firm death rate, year to Mar 2023</th><th>Firm death rate, 2014-2023 avg</th></tr>{sec_rows}</table></div>
+<p class=meta>Survival = firms of age N in the later year ÷ firms of age 0 N years earlier. Firm death rate = firms that closed entirely during the year ÷ firms in the prior March. Both are our calculations from published BDS counts.</p>
+<h2>Selected industries buyers look at (4-digit NAICS)</h2>
+<div class=t><table><tr><th>Industry</th><th>NAICS</th><th>Firms started, 2018</th><th>5-year survival (2018 starts)</th><th>5-year survival (2013 starts)</th><th>1-year survival (2022 starts)</th><th>Our SBA loan deep dives</th></tr>{n4_rows}</table></div>
+<p class=meta>4-digit groups are broader than our 6-digit deep dives. For example, "services to buildings" includes janitorial, pest control and landscaping together. BDS uses vintage-consistent 2017 NAICS codes.</p>
+<h2>Older businesses close less often</h2>
+<p>Share of establishments that closed in the year to March 2023, by the age of the firm that owned them (all sectors, rates published by Census):</p>
+<div class=t><table><tr><th>Firm age</th><th>Establishment exit rate</th></tr>{age_rows}</table></div>
+<h2>Utah</h2>
+<p>Utah's 2018 starts had a five-year survival rate of {BD['ut']['s5_2023']:.1%} (U.S.: {BU['s5_2023']:.1%}), which ranked {BD['ut_rank_s5_2023']}th of {BD['n_states']} (50 states plus DC, highest first). One-year survival for Utah's 2022 starts was {BD['ut']['s1_2023']:.1%} (U.S.: {BU['s1_2023']:.1%}). In state tables a firm with locations in several states is counted in each, so state figures aren't strictly comparable to the national one.</p>
+<h2>What it shows</h2><ul>
+<li>Across all industries, {1-BU['curve_2018'][1]:.0%} of 2018 starts were gone after one year and about {1-BU['s5_2023']:.0%} after five. The biggest drop comes in year one.</li>
+<li>By sector, five-year survival ran from {loS['s5_2023']:.1%} ({loS['name'].lower()}) to {hiS['s5_2023']:.1%} ({hiS['name'].lower()}) for the 2018 starts.</li>
+<li>Among the industries in our second table, {hiN['name'].lower()} had the highest five-year survival ({hiN['s5_2023']:.1%}) and {loN['name'].lower()} the lowest ({loN['s5_2023']:.1%}). Restaurants came in at {B4['7225']['s5_2023']:.1%}, about the all-firm rate.</li>
+<li>Exit rates fall with age: {BU['exit_by_age_2023']['b) 1']:.1f}% of establishments owned by one-year-old firms closed in the year to March 2023, vs {BU['exit_by_age_2023']['k) 26+']:.1f}% for firms 26 years or older. Inference (ours): buying an established business skips the riskiest early years, but even mature firms close at a steady rate, so age alone doesn't make a deal safe.</li>
+<li>Closures ticked up recently: the firm death rate in the year to March 2023 was above its 2014-2023 average in {above} of {len(BS)} sectors. The data doesn't say why.</li>
+<li>A sale isn't a closure. Census doesn't count a firm as dead when it ends because of a merger or acquisition, and a business that keeps its establishments keeps its age after an ownership change.</li></ul>
+<h2>How we calculated this</h2><ul><li>Source: Census BDS 2023 release CSV tables (national by firm age, by sector, sector by firm age, state by firm age, and 4-digit industry by firm age). Each year's counts are as of the pay period including March 12.</li>
+<li>Covers employer businesses only (firms with paid employees). Owner-only businesses aren't included.</li>
+<li>Firm age is based on employment: a firm is age 0 in the first year any of its establishments has employees, and a new firm made from existing establishments takes the age of the oldest one (BDS codebook).</li>
+<li>Our survival ratio compares counts, not the same tracked firms. Firms formed from existing establishments can show up at age 5 without having been counted at age 0, so treat these as close estimates, not exact cohort survival rates.</li>
+<li>Firm deaths count only firms whose establishments all closed. Sectors are 2017 NAICS. "Management of companies" (55) is mostly holding companies and isn't useful for most buyers.</li></ul>
+<p>Related: <a href="sba-loan-chargeoff-leaderboard-top-50-industries.html">SBA loan charge-off leaderboard</a> · <a href="sba-loan-chargeoff-rates-by-industry.html">charge-off rates by industry</a> · <a href="evaluate-a-business-checklist.html">evaluation checklist</a></p>
+{aff("diligence-or-qoe-service")}""",SRC_BDS,V8)
+XS=[("sba-loan-chargeoff-leaderboard-top-50-industries.html","SBA loan charge-off leaderboard: top 50 industries"),("franchise-vs-independent-sba-loan-outcomes.html","Franchise vs. independent: SBA loan outcomes"),("sba-504-loans-by-industry.html","SBA 504 loans by industry"),("sba-business-acquisition-loans-by-state.html","SBA business acquisition loans by state"),("top-sba-lenders-business-acquisition-loans.html","Top SBA lenders for business acquisition loans"),("sba-acquisition-loan-size-percentiles.html","SBA acquisition loan size percentiles"),("business-survival-rates-by-industry.html","Business survival rates by industry (Census BDS)")]
 
 page("index.html","Data-driven guides for buying a small business","Independent, data-first guides for small-business buyers: industry outcomes, sale multiples, and how deals get financed.",
  f"""<h1>Buying a small business? Start with the data.</h1>

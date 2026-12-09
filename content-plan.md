@@ -23,8 +23,30 @@ Cross-industry data pages:
 16. Change-of-ownership loans by state: counts and median size — DONE Dec 2, 2026: docs/sba-business-acquisition-loans-by-state.html
 17. Top lenders for change-of-ownership loans nationally (BankName) — DONE Dec 2, 2026: docs/top-sba-lenders-business-acquisition-loans.html
 18. Loan size distribution for acquisitions (percentiles) — DONE Dec 2, 2026: docs/sba-acquisition-loan-size-percentiles.html
-19. Quarterly "What businesses sell for" update (each new BizBuySell Insight Report)
-20. Census Business Dynamics: business survival/exit rates by industry (Census BDS)
+19. Quarterly "What businesses sell for" update (each new BizBuySell Insight Report) — checked Dec 9, 2026: latest published report is Q3 2026 (released Oct 20, 2026), which the page already reflects; next check when Q4 2026 is out (our estimate: around late Jan 2027, based on Q3 coming out Oct 20)
+20. Census Business Dynamics: business survival/exit rates by industry (Census BDS) — DONE Dec 9, 2026: docs/business-survival-rates-by-industry.html
 
-Refresh: re-run data/analyze_sba_7a.py, data/analyze_industries.py data/analyze_cross_industry.py and data/analyze_acquisitions.py (needs the 504 FOIA file and Census CBP files) each quarter when SBA posts new FOIA files.
+More industry deep dives (same template; add the NAICS code to CODES in data/analyze_industries.py and to DDS in build.py):
+21. Plumbing / HVAC contractors (238220) — DONE Dec 9, 2026: docs/hvac-plumbing-contractor-sba-loan-data.html
+22. Landscaping services (561730) — DONE Dec 9, 2026: docs/landscaping-business-sba-loan-data.html
+23. Car washes (811192)
+24. Insurance agencies and brokerages (524210)
+25. Accounting / CPA and tax-prep firms (541211, 541213)
+26. Liquor stores (445310 / 445320 merged)
+27. Pharmacies (446110 / 456110 merged)
+28. Full-service and limited-service restaurants (722511, 722513), incl. franchise split
+29. Coin laundries and drycleaners (812310, 812320)
+30. Hair, nail and beauty salons (812112, 812113)
+31. Physical therapy / outpatient rehab offices (621340)
+32. Trucking, general freight local and long-distance (484110, 484121)
+
+More cross-industry data pages:
+33. BLS Business Employment Dynamics: establishment survival by birth year and industry (BED survival tables)
+34. BLS QCEW: establishment counts and average wages by industry, Utah vs U.S., latest year and 5-year change
+35. Census BDS by firm size: exit rates for firms with 1-19 vs 20-499 employees, by sector
+36. Census BDS Utah by sector: entry and exit rates, Utah vs U.S.
+37. SBA 7(a) charge-off rates by business age at approval (startup vs existing vs change of ownership), FY2010-2019
+38. SBA 7(a) acquisition loans by approval year: count and median size trend FY2020-FY2026
+
+Refresh: re-run data/analyze_sba_7a.py, data/analyze_industries.py data/analyze_cross_industry.py and data/analyze_acquisitions.py (needs the 504 FOIA file and Census CBP files) each quarter when SBA posts new FOIA files. Re-run data/analyze_bds.py when Census publishes a new BDS release (2023 release used Dec 9, 2026).
 Affiliate slots in HTML are marked `<!-- AFFILIATE-SLOT:name -->`.
