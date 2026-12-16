@@ -2,8 +2,11 @@
 """Industry deep dives: SBA 7(a) + 504 FOIA (as of 2026-06-30) and Census CBP 2023.
 Run from a folder with the FOIA CSVs and cbp/cbp23us.txt, cbp/cbp23st.txt. Writes industry-deep-dives.json."""
 import csv,json,statistics as st,collections as C,sys
-CODES=["811111","621210","541940","561710","561720","238210","238160","624410","713940","531130","721110","447110","238220","561730"]
+CODES=["811111","621210","541940","561710","561720","238210","238160","624410","713940","531130","721110","447110","238220","561730","811192","524210","541211+541213"]
 ALIAS={"457110":"447110"}  # 2022 NAICS gas stations w/ convenience stores -> 2017 code used by CBP 2023
+GROUPS={"541211+541213":["541211","541213"]}  # merged deep dives: CPA offices + other accounting services (incl. tax prep)
+for g,ms in GROUPS.items():
+  for x in ms: ALIAS[x]=g
 med=lambda a:st.median(a) if a else None
 def s7(R):
   n=len(R)
@@ -42,12 +45,18 @@ res["ALL504"]={"504_fy10_19":s7([x for x in L["ALL"] if x["fy"]<=2019]),"504_fy2
 for c in CODES:
   res[c]["504_fy10_19"]=s7([x for x in L[c] if x["fy"]<=2019]); res[c]["504_fy20p"]=s7([x for x in L[c] if x["fy"]>=2020])
 def cbp(fn,geo):
+  want={m:g for g,ms in GROUPS.items() for m in ms}; acc=C.defaultdict(list)
   for r in csv.DictReader(open(fn)):
-    if r["naics"] in CODES and r["lfo"]=="-" and (r.get("fipstate")==geo or r.get("uscode")==geo):
-      est=int(r["est"]); sm=sum(int(r[k]) for k in ("n<5","n5_9"))
-      yield r["naics"],{"est":est,"emp":int(r["emp"]),"emp_flag":r["emp_nf"],"payroll_k":int(r["ap"]),
-        "pay_per_emp":int(r["ap"])*1000/int(r["emp"]) if int(r["emp"]) else None,"emp_per_est":int(r["emp"])/est,"share_under10":sm/est,
-        "share_under5":int(r["n<5"])/est,"n20plus":est-sm-int(r["n10_19"])}
+    if (r["naics"] in CODES or r["naics"] in want) and r["lfo"]=="-" and (r.get("fipstate")==geo or r.get("uscode")==geo):
+      acc[want.get(r["naics"],r["naics"])].append(r)
+  for k,rs in acc.items():
+    S=lambda f:sum(int(r[f]) for r in rs)
+    est,emp,ap=S("est"),S("emp"),S("ap"); sm=S("n<5")+S("n5_9")
+    v={"est":est,"emp":emp,"emp_flag":"/".join(r["emp_nf"] for r in rs),"payroll_k":ap,
+        "pay_per_emp":ap*1000/emp if emp else None,"emp_per_est":emp/est,"share_under10":sm/est,
+        "share_under5":S("n<5")/est,"n20plus":est-sm-S("n10_19")}
+    if len(rs)>1: v["parts"]={r["naics"]:{"est":int(r["est"]),"emp":int(r["emp"]),"emp_flag":r["emp_nf"],"payroll_k":int(r["ap"])} for r in rs}
+    yield k,v
 for c,v in cbp("cbp/cbp23us.txt","98"): res[c]["cbp_us"]=v
 for c,v in cbp("cbp/cbp23st.txt","49"): res[c]["cbp_ut"]=v
 json.dump(res,open(sys.argv[1] if len(sys.argv)>1 else "industry-deep-dives.json","w"),indent=1)

@@ -130,18 +130,22 @@ DDS=[("811111","auto-repair-shop-sba-loan-data.html","Auto repair shops","auto r
      ("721110","hotel-motel-sba-loan-data.html","Hotels and motels","hotel or motel"),
      ("447110","gas-station-convenience-store-sba-loan-data.html","Gas stations with convenience stores","gas station with a convenience store"),
      ("238220","hvac-plumbing-contractor-sba-loan-data.html","Plumbing and HVAC contractors","plumbing or HVAC contractor"),
-     ("561730","landscaping-business-sba-loan-data.html","Landscaping companies","landscaping company")]
-V3="November 4, 2026"; V4="November 11, 2026"; V5="November 18, 2026"; VDATE={"561710":V3,"561720":V3,"238210":V3,"238160":V4,"624410":V4,"713940":V4,"531130":V5,"721110":V5,"447110":V5,"238220":"December 9, 2026","561730":"December 9, 2026"}
+     ("561730","landscaping-business-sba-loan-data.html","Landscaping companies","landscaping company"),
+     ("811192","car-wash-sba-loan-data.html","Car washes","car wash"),
+     ("524210","insurance-agency-sba-loan-data.html","Insurance agencies and brokerages","insurance agency"),
+     ("541211+541213","accounting-cpa-tax-prep-firm-sba-loan-data.html","Accounting, CPA and tax-prep firms","accounting or tax-prep firm")]
+V9="December 16, 2026"; V3="November 4, 2026"; V4="November 11, 2026"; V5="November 18, 2026"; VDATE={"561710":V3,"561720":V3,"238210":V3,"238160":V4,"624410":V4,"713940":V4,"531130":V5,"721110":V5,"447110":V5,"238220":"December 9, 2026","561730":"December 9, 2026","811192":V9,"524210":V9,"541211+541213":V9}
 # Census BDS survival data (content-plan item 20). Data: data/bds-survival.json (made by data/analyze_bds.py)
 BD=json.load(open("data/bds-survival.json")); V8="December 9, 2026"; B4={x["code"]:x for x in BD["naics4"]}
 BDSU="https://www.census.gov/data/datasets/time-series/econ/bds/bds-datasets.html"
 SRC_BDS_DD=[("U.S. Census Bureau, Business Dynamics Statistics 2023 release (firm age by 4-digit industry)",BDSU)]
+nc=lambda code:code.replace("+"," and ")  # merged deep dives, e.g. "541211+541213"
 dm=lambda x:m(x) if x is not None else "—"; dp=lambda x:p(x) if x is not None else "—"
 def dd_body(code,name,one,intro,notes):
   d=D[code]; a,b=d["7a_fy10_19"],d["7a_fy20p"]; e,f=d["504_fy10_19"],d["504_fy20p"]; us,ut=d["cbp_us"],d["cbp_ut"]
   others=" · ".join(f'<a href="{fn}">{nm}</a>' for c2,fn,nm,_ in DDS if c2!=code)
   return f"""<h1>Buying {('an ' if one[0] in 'aeiou' else 'a ')+one}? What SBA loan data and Census counts show</h1>
-<p class=meta>NAICS {code} · SBA data as of June 30, 2026 · Census County Business Patterns 2023</p>
+<p class=meta>NAICS {nc(code)} · SBA data as of June 30, 2026 · Census County Business Patterns 2023</p>
 <p>{intro}</p>
 <h2>SBA 7(a) loans to {name[0].lower()+name[1:]}</h2>
 <div class=t><table><tr><th>Measure</th><th>FY2010-2019</th><th>FY2020 to June 2026</th><th>All 7(a), FY2010-2019</th></tr>
@@ -179,7 +183,7 @@ def dd_body(code,name,one,intro,notes):
 <p class=meta>County Business Patterns counts only establishments with paid employees, so owner-only shops aren't included. Payroll per employee is total annual payroll ÷ mid-March employment (our calculation), which mixes full- and part-time staff.</p>
 <h2>Utah</h2><p>SBA 7(a) loans with a Utah project location in this industry: {c(a['ut_n'])} in FY2010-2019 (median {dm(a['ut_median'])}) and {c(b['ut_n'])} from FY2020 to June 2026 (median {dm(b['ut_median'])}). SBA 504 loans in Utah: {c(e['ut_n'])} and {c(f['ut_n'])}. Small counts, so treat the Utah medians loosely.</p>
 <h2>What it shows</h2><ul>{notes}</ul>
-<h2>How we calculated this</h2><ul><li>SBA 7(a) and 504 FOIA loan-level files (as of June 30, 2026), filtered to NAICS {code}. Cancelled, undisbursed ("COMMIT") and 504 "NOT FUNDED" loans are excluded.</li>
+<h2>How we calculated this</h2><ul><li>SBA 7(a) and 504 FOIA loan-level files (as of June 30, 2026), filtered to NAICS {nc(code)}. Cancelled, undisbursed ("COMMIT") and 504 "NOT FUNDED" loans are excluded.</li>
 <li>Charge-off rate (count) = loans with status "Charged Off" ÷ loans counted. Charge-off $ rate = gross charge-off amount ÷ gross approved amount.</li>
 <li>Acquisition loans = loans whose BusinessAge field is "Change of Ownership". Franchise share = loans with any FranchiseCode.</li>
 <li>Census figures are from the 2023 County Business Patterns national (cbp23us) and state (cbp23st) files, all legal forms of organization.</li>
@@ -285,6 +289,35 @@ def dd(code):
 <li>Most companies are small: {us['share_under10']:.0%} of U.S. establishments with employees had fewer than 10 (average {us['emp_per_est']:.1f} employees; {ut['emp_per_est']:.1f} in Utah). Utah payroll per employee ({m(ut['pay_per_emp'])}) was slightly above the U.S. figure ({m(us['pay_per_emp'])}) in 2023.</li>
 <li>Survival: {B4['5617']['s5_2023']:.0%} of firms in services to buildings (NAICS 5617, which includes landscaping, janitorial and pest control) founded in 2018 were still operating in 2023, and {B4['5617']['s1_2023']:.0%} of 2022 startups made it one year, the lowest one-year rate of the 20 industries on our <a href="business-survival-rates-by-industry.html">survival rates page</a> (Census BDS, our calculation).</li>
 <li>Inference (ours): this work is seasonal, and Census counts employees in mid-March, so peak-season crews are probably undercounted. Ask for revenue by month, the share from recurring maintenance contracts vs one-off installs, and the age of the trucks and equipment that come with the deal.</li>""")
+  if code=="811192": return (
+   f"About {c(us['est'])} U.S. car wash locations had employees in 2023 (Census), and SBA-backed loans to them are among the largest and longest of our deep dives. Here's what {c(a['n']+b['n'])} SBA 7(a) loans and {c(e['n']+f['n'])} 504 loans since FY2010, plus Census counts, show about financing and buying one.",
+   f"""<li>Losses were below average: {p(a['co_rate'])} of FY2010-2019 car wash 7(a) loans were charged off by count vs {p(A10['co_rate'])} for all 7(a) loans, and only {p(a['co_dollar'])} of dollars vs {p(A10['co_dollar'])} overall.</li>
+<li>Loans are big and long: the FY2010-2019 median 7(a) loan was {m(a['median'])} (all 7(a): {m(A10['median'])}) with a median term of {a['term']:.0f} months, and the FY2020+ median term was {b['term']:.0f} months. Inference (ours): terms that long are consistent with land and buildings being part of many of these loans; the data doesn't say what each loan financed.</li>
+<li>Buying an existing wash: {c(b['own_n'])} FY2020+ 7(a) loans ({b['own_share']:.1%} of the industry's loans; all industries: {A20own:.1%}) were change-of-ownership loans, with a median of {m(b['own_median'])}. {p(b['own_co_rate'])} had been charged off as of June 2026, but most are still young.</li>
+<li>Building new is common too: {c(b['ages'].get('Startup, Loan Funds will Open Business',0))} FY2020+ 7(a) loans were flagged "Startup", and car washes also used SBA 504 often ({c(f['n'])} 504 loans since FY2020, median CDC portion {m(f['median'])}). Franchise locations got only {b['franchise_share']:.1%} of FY2020+ 7(a) loans.</li>
+<li>Payroll per employee is among the lowest of our deep dives: {m(us['pay_per_emp'])} of annual payroll per employee in the U.S. ({m(ut['pay_per_emp'])} in Utah), with an average of {us['emp_per_est']:.1f} employees per U.S. location, our calculation from Census CBP. Inference (ours): that payroll level suggests many part-time or seasonal workers; ask for staffing by month.</li>
+<li>Survival: {B4['8111']['s5_2023']:.0%} of automotive repair and maintenance firms (NAICS 8111, which includes car washes along with repair shops) founded in 2018 were still operating in 2023, vs {BD['us']['s5_2023']:.0%} for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>). BDS doesn't break out car washes alone.</li>
+<li>Inference (ours): with this much of the price tied to the site and equipment, check whether the real estate is included or leased, the age of the wash equipment, water and sewer costs, and the share of revenue from monthly memberships vs single washes.</li>""")
+  if code=="524210": return (
+   f"Insurance agencies are mostly small offices (about {c(us['est'])} U.S. locations with employees in 2023, {us['share_under10']:.0%} of them with fewer than 10 people, per Census). Here's what {c(a['n']+b['n'])} SBA 7(a) loans since FY2010, plus 504 and Census data, show about financing and buying an agency or brokerage.",
+   f"""<li>Losses were below average: {p(a['co_rate'])} of FY2010-2019 insurance agency 7(a) loans were charged off by count vs {p(A10['co_rate'])} for all 7(a) loans, and {p(a['co_dollar'])} of dollars vs {p(A10['co_dollar'])} overall.</li>
+<li>Agency purchases are a big share of SBA lending here: {c(b['own_n'])} FY2020+ 7(a) loans ({b['own_share']:.1%} of the industry's loans; all industries: {A20own:.1%}) were change-of-ownership loans, with a median of {m(b['own_median'])} and a median term of {b['own_term']:.0f} months. {p(b['own_co_rate'])} had been charged off as of June 2026, but most are still young.</li>
+<li>Overall loan sizes are moderate: the FY2020+ median 7(a) loan was {m(b['median'])}, up from {m(a['median'])} in FY2010-2019. Franchise locations got {b['franchise_share']:.1%} of FY2020+ loans.</li>
+<li>Payroll per employee is high compared with most of our deep dives: {m(us['pay_per_emp'])} of annual payroll per employee in the U.S. and {m(ut['pay_per_emp'])} in Utah (2023, our calculation from Census CBP), with an average of {us['emp_per_est']:.1f} employees per location. Utah had {c(ut['est'])} agency and brokerage locations with employees.</li>
+<li>SBA 504 loans (real estate or major equipment) were less common and rarely lost money: {c(e['n'])} in FY2010-2019 with {p(e['co_rate'])} charged off, and {c(f['n'])} since FY2020.</li>
+<li>Survival: {B4['5242']['s5_2023']:.0%} of insurance agency and brokerage firms (NAICS 5242) founded in 2018 were still operating in 2023, vs {BD['us']['s5_2023']:.0%} for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>).</li>
+<li>Inference (ours): what a buyer is really paying for is the book of business. Ask for policy retention by year, revenue by carrier and line (personal vs commercial), whether the carrier appointments and contracts transfer to a new owner, and whether the seller actually owns the book (some captive agency contracts limit that).</li>""")
+  if code=="541211+541213":
+    pu,pt=us["parts"],ut["parts"]; ppe=lambda x:m(x["payroll_k"]*1000/x["emp"])
+    return (
+   f"This page combines offices of certified public accountants (NAICS 541211) and tax preparation services (NAICS 541213). Together they had about {c(us['est'])} U.S. locations with employees in 2023 (Census). Here's what {c(a['n']+b['n'])} SBA 7(a) loans since FY2010, plus 504 and Census data, show about financing and buying a firm.",
+   f"""<li>Losses were a bit below average by count but not by dollars: {p(a['co_rate'])} of FY2010-2019 7(a) loans were charged off vs {p(A10['co_rate'])} for all 7(a) loans, while the dollar loss rate ({p(a['co_dollar'])}) was above the all-loan figure ({p(A10['co_dollar'])}).</li>
+<li>Buying a practice is common: {c(b['own_n'])} FY2020+ 7(a) loans ({b['own_share']:.1%} of these firms' loans; all industries: {A20own:.1%}) were change-of-ownership loans, with a median of {m(b['own_median'])}. Only {p(b['own_co_rate'])} had been charged off as of June 2026, but most are still young.</li>
+<li>Loans are smaller than average: the FY2010-2019 median 7(a) loan was {m(a['median'])} (all 7(a): {m(A10['median'])}) with a median term of {a['term']:.0f} months; the FY2020+ median was {m(b['median'])}. Franchise locations got {b['franchise_share']:.1%} of FY2020+ loans.</li>
+<li>The two codes are very different businesses. CPA offices: {c(pu['541211']['est'])} U.S. locations and {ppe(pu['541211'])} of annual payroll per employee. Tax preparation services: {c(pu['541213']['est'])} locations and {ppe(pu['541213'])} per employee. In Utah: {c(pt['541211']['est'])} CPA offices ({ppe(pt['541211'])} per employee) and {c(pt['541213']['est'])} tax preparation locations ({ppe(pt['541213'])} per employee). Our calculation from Census CBP 2023; Census flags employment for NAICS 541213 as having moderate noise (flag H, 2-5%).</li>
+<li>Inference (ours): Census counts employees in mid-March, during tax season, and the low payroll per employee at tax preparation firms is consistent with many seasonal or part-time workers. Ask for revenue and staffing by month.</li>
+<li>Survival: {B4['5412']['s5_2023']:.0%} of accounting, tax prep and payroll firms (NAICS 5412, which also includes payroll services) founded in 2018 were still operating in 2023, vs {BD['us']['s5_2023']:.0%} for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>).</li>
+<li>Inference (ours): clients follow people, so ask what share of revenue comes from clients the selling owner personally handles, client retention over the last 3 years, and whether the seller will stay through at least one tax season.</li>""")
   return (
    f"Veterinary clinics are bigger than most small businesses (about {us['emp_per_est']:.0f} employees per location on average) and borrow more. Here's what SBA 7(a) and 504 data and Census counts show for veterinary services.",
    f"""<li>Vet loans had one of the lowest loss records of our industry deep dives (only self-storage was lower): {p(a['co_rate'])} charged off by count in FY2010-2019 vs {p(A10['co_rate'])} for all 7(a) loans.</li>
@@ -295,15 +328,15 @@ def dd(code):
 for code,fn,name,one in DDS:
   intro,notes=dd(code)
   page(fn,f"Buying {('an ' if one[0] in 'aeiou' else 'a ')+one}: SBA loan data and industry numbers",
-   f"{name} (NAICS {code}): SBA 7(a) and 504 loan counts, sizes, acquisition loans, and charge-off rates, plus Census establishment counts for the U.S. and Utah.",
-   dd_body(code,name,one,intro,notes),SRC_DD+(SRC_BDS_DD if code in ("238220","561730") else []),VDATE.get(code,V2))
+   f"{name} (NAICS {nc(code)}): SBA 7(a) and 504 loan counts, sizes, acquisition loans, and charge-off rates, plus Census establishment counts for the U.S. and Utah.",
+   dd_body(code,name,one,intro,notes),SRC_DD+(SRC_BDS_DD if code in ("238220","561730","811192","524210","541211+541213") else []),VDATE.get(code,V2))
 
 # ---- Cross-industry data pages (content-plan items 13-15). Data: data/cross-industry.json (made by data/analyze_cross_industry.py) ----
 X=json.load(open("data/cross-industry.json")); V6="November 25, 2026"
 SRC_X=[("SBA 7(a) & 504 FOIA loan-level data (files as of June 30, 2026)",FOIA),
        ("SBA 7(a)/504 FOIA data dictionary (loan status, FranchiseCode and field definitions)","https://data.sba.gov/sites/default/files/uploaded_resources/7a_504_foia_data_dictionary.xlsx"),
        ("Our analysis script and output: analyze_cross_industry.py, cross-industry.json (GitHub)","https://github.com/mattski360/small-business-buyer-guide/tree/main/data")]
-DDL={cd:fn for cd,fn,_,_ in DDS}
+DDL={cd:fn for cd,fn,_,_ in DDS}; DDL.update({x:DDL["541211+541213"] for x in ("541211","541213")})
 OLD={"722110":"2007 NAICS code","722211":"2007 NAICS code"}
 def nm(r):
   t=r["desc"].strip()+(f' <span class=meta>({OLD[r["naics"]]})</span>' if r["naics"] in OLD else "")
@@ -517,7 +550,7 @@ SRC_BDS=[("U.S. Census Bureau, Business Dynamics Statistics (BDS) 2023 datasets"
          ("BDS methodology","https://www.census.gov/programs-surveys/bds/documentation/methodology.html"),
          ("Our analysis script and output: analyze_bds.py, bds-survival.json (GitHub)","https://github.com/mattski360/small-business-buyer-guide/tree/main/data")]
 BU=BD["us"]; BS=sorted(BD["sectors"],key=lambda r:-r["s5_2023"]); BN=sorted(BD["naics4"],key=lambda r:-r["s5_2023"])
-DDL4={"2381":["238160"],"2382":["238210","238220"],"4471":["447110"],"5311":["531130"],"5419":["541940"],"5617":["561710","561720","561730"],"6212":["621210"],"6244":["624410"],"7139":["713940"],"7211":["721110"],"8111":["811111"]}
+DDL4={"2381":["238160"],"2382":["238210","238220"],"4471":["447110"],"5311":["531130"],"5419":["541940"],"5617":["561710","561720","561730"],"6212":["621210"],"6244":["624410"],"7139":["713940"],"7211":["721110"],"8111":["811111","811192"],"5242":["524210"],"5412":["541211+541213"]}
 DDN={cd:(fn,nm) for cd,fn,nm,_ in DDS}
 dl4=lambda k:", ".join(f'<a href="{DDN[x][0]}">{DDN[x][1]}</a>' for x in DDL4.get(k,[])) or "—"
 AGEL={"b) 1":"1 year","c) 2":"2 years","d) 3":"3 years","e) 4":"4 years","f) 5":"5 years","g) 6 to 10":"6-10 years","h) 11 to 15":"11-15 years","i) 16 to 20":"16-20 years","j) 21 to 25":"21-25 years","k) 26+":"26+ years","l) Left Censored":"Founded before 1977 (exact age unknown)"}
