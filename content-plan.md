@@ -32,9 +32,9 @@ More industry deep dives (same template; add the NAICS code to CODES in data/ana
 23. Car washes (811192) — DONE Dec 16, 2026: docs/car-wash-sba-loan-data.html
 24. Insurance agencies and brokerages (524210) — DONE Dec 16, 2026: docs/insurance-agency-sba-loan-data.html
 25. Accounting / CPA and tax-prep firms (541211, 541213) — DONE Dec 16, 2026: docs/accounting-cpa-tax-prep-firm-sba-loan-data.html
-26. Liquor stores (445310 / 445320 merged)
-27. Pharmacies (446110 / 456110 merged)
-28. Full-service and limited-service restaurants (722511, 722513), incl. franchise split
+26. Liquor stores (445310 / 445320 merged) — DONE Dec 23, 2026: docs/liquor-store-sba-loan-data.html
+27. Pharmacies (446110 / 456110 merged) — DONE Dec 23, 2026: docs/pharmacy-sba-loan-data.html
+28. Full-service and limited-service restaurants (722511, 722513), incl. franchise split — DONE Dec 23, 2026: docs/restaurant-sba-loan-data.html
 29. Coin laundries and drycleaners (812310, 812320)
 30. Hair, nail and beauty salons (812112, 812113)
 31. Physical therapy / outpatient rehab offices (621340)

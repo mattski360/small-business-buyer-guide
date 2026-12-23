@@ -133,15 +133,18 @@ DDS=[("811111","auto-repair-shop-sba-loan-data.html","Auto repair shops","auto r
      ("561730","landscaping-business-sba-loan-data.html","Landscaping companies","landscaping company"),
      ("811192","car-wash-sba-loan-data.html","Car washes","car wash"),
      ("524210","insurance-agency-sba-loan-data.html","Insurance agencies and brokerages","insurance agency"),
-     ("541211+541213","accounting-cpa-tax-prep-firm-sba-loan-data.html","Accounting, CPA and tax-prep firms","accounting or tax-prep firm")]
-V9="December 16, 2026"; V3="November 4, 2026"; V4="November 11, 2026"; V5="November 18, 2026"; VDATE={"561710":V3,"561720":V3,"238210":V3,"238160":V4,"624410":V4,"713940":V4,"531130":V5,"721110":V5,"447110":V5,"238220":"December 9, 2026","561730":"December 9, 2026","811192":V9,"524210":V9,"541211+541213":V9}
+     ("541211+541213","accounting-cpa-tax-prep-firm-sba-loan-data.html","Accounting, CPA and tax-prep firms","accounting or tax-prep firm"),
+     ("445310","liquor-store-sba-loan-data.html","Liquor stores","liquor store"),
+     ("446110","pharmacy-sba-loan-data.html","Pharmacies and drug stores","pharmacy"),
+     ("722511+722513","restaurant-sba-loan-data.html","Full-service and limited-service restaurants","restaurant")]
+V10="December 23, 2026"; V9="December 16, 2026"; V3="November 4, 2026"; V4="November 11, 2026"; V5="November 18, 2026"; VDATE={"561710":V3,"561720":V3,"238210":V3,"238160":V4,"624410":V4,"713940":V4,"531130":V5,"721110":V5,"447110":V5,"238220":"December 9, 2026","561730":"December 9, 2026","811192":V9,"524210":V9,"541211+541213":V9,"445310":V10,"446110":V10,"722511+722513":V10}
 # Census BDS survival data (content-plan item 20). Data: data/bds-survival.json (made by data/analyze_bds.py)
 BD=json.load(open("data/bds-survival.json")); V8="December 9, 2026"; B4={x["code"]:x for x in BD["naics4"]}
 BDSU="https://www.census.gov/data/datasets/time-series/econ/bds/bds-datasets.html"
 SRC_BDS_DD=[("U.S. Census Bureau, Business Dynamics Statistics 2023 release (firm age by 4-digit industry)",BDSU)]
 nc=lambda code:code.replace("+"," and ")  # merged deep dives, e.g. "541211+541213"
 dm=lambda x:m(x) if x is not None else "—"; dp=lambda x:p(x) if x is not None else "—"
-def dd_body(code,name,one,intro,notes):
+def dd_body(code,name,one,intro,notes,extra=""):
   d=D[code]; a,b=d["7a_fy10_19"],d["7a_fy20p"]; e,f=d["504_fy10_19"],d["504_fy20p"]; us,ut=d["cbp_us"],d["cbp_ut"]
   others=" · ".join(f'<a href="{fn}">{nm}</a>' for c2,fn,nm,_ in DDS if c2!=code)
   return f"""<h1>Buying {('an ' if one[0] in 'aeiou' else 'a ')+one}? What SBA loan data and Census counts show</h1>
@@ -172,7 +175,7 @@ def dd_body(code,name,one,intro,notes):
 <tr><td>Median term</td><td class=n>{e['term']:.0f} mo</td><td class=n>{f['term']:.0f} mo</td><td class=n>{D['ALL504']['504_fy10_19']['term']:.0f} mo</td></tr>
 <tr><td>Charged off (count)</td><td class=n>{p(e['co_rate'])}</td><td class=n>{p(f['co_rate'])} so far</td><td class=n>{p(D['ALL504']['504_fy10_19']['co_rate'])}</td></tr></table></div>
 <p class=meta>The 504 amount is SBA's CDC portion only. A bank first mortgage (in the data as third-party dollars) and the borrower's down payment fund the rest of the project.</p>
-<h2>How big is the industry? (Census, 2023)</h2>
+{extra}<h2>How big is the industry? (Census, 2023)</h2>
 <div class=t><table><tr><th>Measure</th><th>United States</th><th>Utah</th></tr>
 <tr><td>Establishments with employees</td><td class=n>{c(us['est'])}</td><td class=n>{c(ut['est'])}</td></tr>
 <tr><td>Employees (mid-March)</td><td class=n>{c(us['emp'])}</td><td class=n>{c(ut['emp'])}</td></tr>
@@ -318,6 +321,50 @@ def dd(code):
 <li>Inference (ours): Census counts employees in mid-March, during tax season, and the low payroll per employee at tax preparation firms is consistent with many seasonal or part-time workers. Ask for revenue and staffing by month.</li>
 <li>Survival: {B4['5412']['s5_2023']:.0%} of accounting, tax prep and payroll firms (NAICS 5412, which also includes payroll services) founded in 2018 were still operating in 2023, vs {BD['us']['s5_2023']:.0%} for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>).</li>
 <li>Inference (ours): clients follow people, so ask what share of revenue comes from clients the selling owner personally handles, client retention over the last 3 years, and whether the seller will stay through at least one tax season.</li>""")
+  if code=="445310": return (
+   f"Beer, wine and liquor stores had about {c(us['est'])} U.S. locations with employees in 2023 (Census), most of them small independent shops. Here's what {c(a['n']+b['n'])} SBA 7(a) loans since FY2010 (combining 2017 NAICS 445310 and 2022 NAICS 445320), plus 504 and Census data, show about financing and buying one.",
+   f"""<li>Losses were well below average: {p(a['co_rate'])} of FY2010-2019 liquor store 7(a) loans were charged off by count vs {p(A10['co_rate'])} for all 7(a) loans, and {p(a['co_dollar'])} of dollars vs {p(A10['co_dollar'])} overall. SBA 504 loans had {p(e['co_rate'])} charged off across {c(e['n'])} FY2010-2019 loans and {p(f['co_rate'])} across {c(f['n'])} FY2020+ loans.</li>
+<li>Buying an existing store is a major share of SBA lending here: {c(b['own_n'])} FY2020+ 7(a) loans ({b['own_share']:.1%} of the industry's loans; all industries: {A20own:.1%}) were change-of-ownership loans, with a median of {m(b['own_median'])} and a median term of {b['own_term']:.0f} months. Only {p(b['own_co_rate'])} had been charged off as of June 2026, though most are still young.</li>
+<li>Almost every financed store is independent: franchise locations accounted for only {b['franchise_share']:.1%} of FY2020+ 7(a) loans ({a['franchise_share']:.1%} in FY2010-2019).</li>
+<li>These are small retail shops: {us['share_under10']:.0%} of U.S. stores with employees had fewer than 10 people, averaging {us['emp_per_est']:.1f} employees and {m(us['pay_per_emp'])} in annual payroll per employee (2023, our calculation from Census CBP, which mixes full- and part-time staff).</li>
+<li>Utah counts are tiny ({c(ut['est'])} establishments, {c(a['ut_n'])} 7(a) loan in FY2010-2019, {c(b['ut_n'])} since FY2020, and {c(f['ut_n'])} 504 loan since FY2020), and Census flags Utah employment as having high noise (flag J, 5% or more). Inference (ours): Utah is a liquor-control state where retail spirits are largely state-run, which limits private liquor store counts and SBA lending there.</li>
+<li>Survival: {B4['4453']['s5_2023']:.0%} of beer, wine and liquor store firms (NAICS 4453) founded in 2018 were still operating in 2023, well above the {BD['us']['s5_2023']:.0%} rate for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>).</li>
+<li>Note on NAICS codes: SBA moved new loans from 2017 NAICS 445310 to 2022 NAICS 445320; we merged both in the SBA tables, while Census CBP 2023 still uses 445310.</li>
+<li>Inference (ours): in states with private retail licensing, state and municipal liquor-license caps and transfer rules can drive much of a store's value. Verify license transferability, inventory valuation (usually priced separately at closing), lease assignability, and proximity to competing retailers.</li>""")
+  if code=="446110": return (
+   f"Pharmacies and drug stores had about {c(us['est'])} U.S. locations with employees in 2023 (Census, which includes both independent and chain locations). Here's what {c(a['n']+b['n'])} SBA 7(a) loans since FY2010 (combining 2017 NAICS 446110 and 2022 NAICS 456110), plus 504 and Census data, show about financing and buying a pharmacy.",
+   f"""<li>Losses were below average: {p(a['co_rate'])} of FY2010-2019 pharmacy 7(a) loans were charged off by count vs {p(A10['co_rate'])} for all 7(a) loans, and {p(a['co_dollar'])} of dollars vs {p(A10['co_dollar'])} overall. SBA 504 loans were less common ({c(e['n'])} in FY2010-2019 with {p(e['co_rate'])} charged off, and {c(f['n'])} since FY2020).</li>
+<li>Buyouts are large: {c(b['own_n'])} FY2020+ 7(a) loans ({b['own_share']:.1%} of the industry's loans; all industries: {A20own:.1%}) were change-of-ownership loans, with a median of {m(b['own_median'])} (FY2010-2019 median: {m(a['own_median'])}) over a median {b['own_term']:.0f} months. {p(b['own_co_rate'])} of FY2020+ acquisition loans had been charged off as of June 2026 (most are still young).</li>
+<li>Most financed pharmacies are independents: franchise locations got {b['franchise_share']:.1%} of FY2020+ 7(a) loans ({a['franchise_share']:.1%} in FY2010-2019).</li>
+<li>Establishments are larger and better-paid than most retail: {us['emp_per_est']:.1f} employees per U.S. location on average ({ut['emp_per_est']:.1f} in Utah), with {m(us['pay_per_emp'])} in annual payroll per employee nationally ({m(ut['pay_per_emp'])} in Utah, 2023, our calculation from Census CBP). Only {us['share_under10']:.0%} of U.S. locations had fewer than 10 employees, partly because CBP includes chain drugstores alongside independents.</li>
+<li>Survival: {B4['4461']['s5_2023']:.0%} of health and personal care store firms (NAICS 4461, which includes pharmacies along with optical, cosmetics and supplement stores) founded in 2018 were still operating in 2023, close to {BD['us']['s5_2023']:.0%} for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>). BDS doesn't break out pharmacies alone.</li>
+<li>Note on NAICS codes: SBA moved new loans from 2017 NAICS 446110 to 2022 NAICS 456110; we merged both in the SBA tables, while Census CBP 2023 still uses 446110.</li>
+<li>Inference (ours): independent pharmacy cash flow depends heavily on PBM (pharmacy benefit manager) reimbursement rates, DIR/clawback terms, payer mix (Medicare Part D, Medicaid, commercial, cash/compounding), and prescription-volume trends. Also verify DEA registration, state board of pharmacy licensing, and whether payer contracts transfer cleanly at closing.</li>""")
+  if code=="722511+722513":
+    pu,pt=us["parts"],ut["parts"]; ppe=lambda x:m(x["payroll_k"]*1000/x["emp"])
+    s10,s20=d["7a_fy10_19_split"],d["7a_fy20p_split"]
+    srow=lambda lbl,k:f"<tr><td>{lbl}</td><td class=n>{c(s10[k]['n'])}</td><td class=n>{m(s10[k]['median'])}</td><td class=n>{p(s10[k]['co_rate'])}</td><td class=n>{p(s10[k]['co_dollar'])}</td><td class=n>{c(s20[k]['n'])}</td><td class=n>{m(s20[k]['median'])}</td><td class=n>{m(s20[k]['own_median'])}</td></tr>"
+    extra=f"""<h2>Full-service vs. limited-service, and franchise vs. independent (7(a))</h2>
+<div class=t><table><tr><th>Segment</th><th>FY10-19 loans</th><th>FY10-19 median</th><th>FY10-19 chg-off (cnt)</th><th>FY10-19 chg-off ($)</th><th>FY20+ loans</th><th>FY20+ median</th><th>FY20+ buyout median</th></tr>
+{srow("All franchise restaurants","franchise")}
+{srow("All independent restaurants","independent")}
+{srow("Full-service (722511) — all","722511")}
+{srow("Full-service — franchise","722511_fr")}
+{srow("Full-service — independent","722511_ind")}
+{srow("Limited-service (722513) — all","722513")}
+{srow("Limited-service — franchise","722513_fr")}
+{srow("Limited-service — independent","722513_ind")}</table></div>
+<p class=meta>Franchise = any SBA FranchiseCode present. FY2020+ buyout median is for loans marked "Change of Ownership". See also our cross-industry <a href="franchise-vs-independent-sba-loan-outcomes.html">franchise vs. independent SBA outcomes</a> page.</p>"""
+    return (
+   f"This page combines full-service restaurants (NAICS 722511) and limited-service restaurants (NAICS 722513). Together they had about {c(us['est'])} U.S. locations with employees in 2023 (Census) and {c(a['n']+b['n'])} SBA 7(a) loans since FY2010 — the highest loan volume of our industry deep dives. Here's what SBA 7(a), 504 and Census data show, including the franchise vs. independent split.",
+   f"""<li>Losses were above average: {p(a['co_rate'])} of FY2010-2019 restaurant 7(a) loans were charged off by count vs {p(A10['co_rate'])} for all 7(a) loans, and {p(a['co_dollar'])} of dollars vs {p(A10['co_dollar'])} overall. Limited-service ({p(s10['722513']['co_rate'])}) had a higher loss rate than full-service ({p(s10['722511']['co_rate'])}).</li>
+<li>Franchise restaurant loans lost money more often than independent ones in FY2010-2019: {p(s10['franchise']['co_rate'])} charged off by count ({p(s10['franchise']['co_dollar'])} by dollars) across {c(s10['franchise']['n'])} franchise loans vs {p(s10['independent']['co_rate'])} ({p(s10['independent']['co_dollar'])} by dollars) across {c(s10['independent']['n'])} independent loans. That held inside both full-service ({p(s10['722511_fr']['co_rate'])} franchise vs {p(s10['722511_ind']['co_rate'])} independent) and limited-service ({p(s10['722513_fr']['co_rate'])} vs {p(s10['722513_ind']['co_rate'])}).</li>
+<li>Franchise loans are also roughly twice as large: FY2020+ median {m(s20['franchise']['median'])} vs {m(s20['independent']['median'])} for independents. Nearly half of limited-service 7(a) loans ({s20['722513']['franchise_share']:.1%} since FY2020) went to franchises, compared with {s20['722511']['franchise_share']:.1%} for full-service.</li>
+<li>Buying an existing restaurant: {c(b['own_n'])} FY2020+ 7(a) loans ({b['own_share']:.1%} of restaurant loans; all industries: {A20own:.1%}) were change-of-ownership loans, with a median of {m(b['own_median'])} ({m(s20['722511']['own_median'])} full-service, {m(s20['722513']['own_median'])} limited-service). In FY2010-2019, the smaller sample of change-of-ownership loans flipped the overall franchise pattern: {p(s10['franchise']['own_co_rate'])} charged off for franchise buyouts ({c(s10['franchise']['own_n'])} loans) vs {p(s10['independent']['own_co_rate'])} for independent buyouts ({c(s10['independent']['own_n'])} loans).</li>
+<li>Heavy staffing, low payroll per employee: {c(pu['722511']['est'])} U.S. full-service locations ({ppe(pu['722511'])} payroll per employee) and {c(pu['722513']['est'])} limited-service locations ({ppe(pu['722513'])} per employee), employing {c(us['emp'])} people combined ({us['emp_per_est']:.1f} per location, Census CBP 2023; mixes full- and part-time staff and excludes tips not on W-2 payroll). Utah had {c(pt['722511']['est'])} full-service and {c(pt['722513']['est'])} limited-service locations.</li>
+<li>Survival: {B4['7225']['s5_2023']:.0%} of restaurant firms (NAICS 7225) founded in 2018 were still operating in 2023, matching the {BD['us']['s5_2023']:.0%} rate for all employer firms (Census BDS, our calculation; see <a href="business-survival-rates-by-industry.html">survival rates by industry</a>).</li>
+<li>Inference (ours): franchise buyers get a known brand and playbook, but larger debt loads plus ongoing royalties, ad-fund fees and mandatory remodels leave less margin for error. For any restaurant acquisition, verify lease assignability and remaining term, prime cost (food + labor), equipment condition, and local health and alcohol permits.</li>""",
+   extra)
   return (
    f"Veterinary clinics are bigger than most small businesses (about {us['emp_per_est']:.0f} employees per location on average) and borrow more. Here's what SBA 7(a) and 504 data and Census counts show for veterinary services.",
    f"""<li>Vet loans had one of the lowest loss records of our industry deep dives (only self-storage was lower): {p(a['co_rate'])} charged off by count in FY2010-2019 vs {p(A10['co_rate'])} for all 7(a) loans.</li>
@@ -326,17 +373,17 @@ def dd(code):
 <li>Only {us['share_under10']:.0%} of U.S. vet clinics with employees had fewer than 10 people, and {c(us['n20plus'])} had 20 or more, so this is a staffing-heavy business compared to auto repair or dental.</li>
 <li>Utah counts are small ({c(ut['est'])} establishments; {c(b['ut_n'])} 7(a) loans since FY2020). Census flags the Utah employment number as having moderate noise (flag H, 2-5%).</li>""")
 for code,fn,name,one in DDS:
-  intro,notes=dd(code)
+  r=dd(code); intro,notes,extra=(r if len(r)==3 else (r[0],r[1],""))
   page(fn,f"Buying {('an ' if one[0] in 'aeiou' else 'a ')+one}: SBA loan data and industry numbers",
    f"{name} (NAICS {nc(code)}): SBA 7(a) and 504 loan counts, sizes, acquisition loans, and charge-off rates, plus Census establishment counts for the U.S. and Utah.",
-   dd_body(code,name,one,intro,notes),SRC_DD+(SRC_BDS_DD if code in ("238220","561730","811192","524210","541211+541213") else []),VDATE.get(code,V2))
+   dd_body(code,name,one,intro,notes,extra),SRC_DD+(SRC_BDS_DD if code in ("238220","561730","811192","524210","541211+541213","445310","446110","722511+722513") else []),VDATE.get(code,V2))
 
 # ---- Cross-industry data pages (content-plan items 13-15). Data: data/cross-industry.json (made by data/analyze_cross_industry.py) ----
 X=json.load(open("data/cross-industry.json")); V6="November 25, 2026"
 SRC_X=[("SBA 7(a) & 504 FOIA loan-level data (files as of June 30, 2026)",FOIA),
        ("SBA 7(a)/504 FOIA data dictionary (loan status, FranchiseCode and field definitions)","https://data.sba.gov/sites/default/files/uploaded_resources/7a_504_foia_data_dictionary.xlsx"),
        ("Our analysis script and output: analyze_cross_industry.py, cross-industry.json (GitHub)","https://github.com/mattski360/small-business-buyer-guide/tree/main/data")]
-DDL={cd:fn for cd,fn,_,_ in DDS}; DDL.update({x:DDL["541211+541213"] for x in ("541211","541213")})
+DDL={cd:fn for cd,fn,_,_ in DDS}; DDL.update({x:DDL["541211+541213"] for x in ("541211","541213")}); DDL.update({x:DDL["722511+722513"] for x in ("722511","722513")})
 OLD={"722110":"2007 NAICS code","722211":"2007 NAICS code"}
 def nm(r):
   t=r["desc"].strip()+(f' <span class=meta>({OLD[r["naics"]]})</span>' if r["naics"] in OLD else "")
